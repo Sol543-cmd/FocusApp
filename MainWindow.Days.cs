@@ -542,6 +542,7 @@ public partial class MainWindow
         CalDay.ShowNowLine = true;
         CalDay.ShowAllDay = true;   // the all-day strip at the top (Calendar page only)
         CalWeek.ShowAllDay = true;
+        CalWeek.Crisp = CalDay.Crisp = true;   // sharper contrast: near-black (or white) grid, clear lines, solid events
         CalWeek.ShadeOffHours = CalDay.ShadeOffHours = _settings.ShadeOffHours;   // the working day stands out a little
         CalWeek.WorkHoursFor = CalDay.WorkHoursFor = WorkHoursFor;
         CalWeek.SizeScale = CalDay.SizeScale = Math.Clamp(_settings.CalendarSize, 1, 2.5);   // Settings, Calendar, Calendar size

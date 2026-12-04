@@ -3,6 +3,15 @@
 Each version gets a "## x.y.z" heading. The GitHub build uses the section that matches
 <Version> in FocusApp.csproj as the release notes, and Focus shows them when it offers the update.
 
+## 1.7.39
+
+- Calendar: sharper contrast. In dark themes the calendar is near-black with clear hour and day lines, faint dotted
+  half-hour lines, a darker shade outside your working day, and events as solid blocks in their calendar's color with
+  white text. Light themes get a matching crisp white version. (Calendar page only; the Day plan keeps its look.)
+- Quick add (Ctrl+Shift+Space): type d and a date (d dec 11, D next friday, d 12/25, d in 3 weeks) and press Enter.
+  Focus comes to the front on the Calendar's week view with that day marked. A line under the box shows which day
+  it understood. Anything after d that isn't a date is added as a task as usual.
+
 ## 1.7.38
 
 - Training: "Practice next" on the Training page, under today's lesson. It points you to whichever of Books practice,

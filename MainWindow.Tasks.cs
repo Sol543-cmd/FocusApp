@@ -1026,7 +1026,8 @@ public partial class MainWindow
         {
             handled = true;
             // The main quick-add box always adds to your work tasks (Personal has its own).
-            var box = new QuickAddWindow(text => { using (TaskStores.Use(TaskStores.Main)) AddToBin(text, $"Quick add, {DateTime.Now:ddd MMM d}"); });
+            var box = new QuickAddWindow(text => { using (TaskStores.Use(TaskStores.Main)) AddToBin(text, $"Quick add, {DateTime.Now:ddd MMM d}"); },
+                                         OpenCalendarOn);
             box.Show();
         }
         return IntPtr.Zero;

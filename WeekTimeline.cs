@@ -43,6 +43,9 @@ public class WeekTimeline : UserControl
     /// <summary>A day's tasks chip was clicked.</summary>
     public event Action<DateTime, FrameworkElement>? TasksClicked;
 
+    /// <summary>The crisp look (Calendar page): near-black or white background, clear lines, solid events.</summary>
+    public bool Crisp { get; set; }
+
     /// <summary>How big the hours are: 1 fits the whole day on screen; more makes them taller (scroll for the rest), starting at the working day.</summary>
     public double SizeScale { get; set; } = 1;
 
@@ -102,6 +105,7 @@ public class WeekTimeline : UserControl
 
     private void Render()
     {
+        if (Crisp) Background = CalendarLook.GridBackground(); else ClearValue(BackgroundProperty);
         _canvas.Children.Clear();
         _header.Children.Clear();
         if (_planFor == null) return;
@@ -214,25 +218,25 @@ public class WeekTimeline : UserControl
         if (PixelsPerMinute * 30 >= 12)
             for (var t = _from + TimeSpan.FromMinutes(30); t < _to; t += TimeSpan.FromHours(1))
             {
-                var half = new Line { X1 = LabelWidth, X2 = width, Y1 = Y(t), Y2 = Y(t), StrokeThickness = 1, Opacity = 0.12 };
-                half.SetResourceReference(Shape.StrokeProperty, "Muted");
+                var half = new Line { X1 = LabelWidth, X2 = width, Y1 = Y(t), Y2 = Y(t), StrokeThickness = 1 };
+                CalendarLook.GridLine(half, "half", Crisp, 0.12);
                 _canvas.Children.Add(half);
             }
         // Hour lines: a touch lighter than the day lines, so they don't distract.
         for (var t = _from; t <= _to; t += TimeSpan.FromHours(1))
         {
-            var line = new Line { X1 = LabelWidth - 4, X2 = width, Y1 = Y(t), Y2 = Y(t), StrokeThickness = 1, Opacity = 0.26 };
-            line.SetResourceReference(Shape.StrokeProperty, "Muted");
+            var line = new Line { X1 = LabelWidth - 4, X2 = width, Y1 = Y(t), Y2 = Y(t), StrokeThickness = 1 };
+            CalendarLook.GridLine(line, "hour", Crisp, 0.26);
             _canvas.Children.Add(line);
             var label = new TextBlock { Text = DateTime.Today.Add(t).ToString("h tt"), FontSize = 11, Width = LabelWidth - 10, TextAlignment = TextAlignment.Right };
-            label.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
+            CalendarLook.TimeLabel(label, Crisp);
             Canvas.SetTop(label, Y(t) - 8);
             _canvas.Children.Add(label);
         }
         for (int i = 1; i < 7; i++)
         {
-            var sep = new Line { X1 = LabelWidth + i * colWidth, X2 = LabelWidth + i * colWidth, Y1 = 0, Y2 = _canvas.Height, StrokeThickness = 1, Opacity = 0.35 };
-            sep.SetResourceReference(Shape.StrokeProperty, "Muted");
+            var sep = new Line { X1 = LabelWidth + i * colWidth, X2 = LabelWidth + i * colWidth, Y1 = 0, Y2 = _canvas.Height, StrokeThickness = 1 };
+            CalendarLook.GridLine(sep, "day", Crisp, 0.35);
             _canvas.Children.Add(sep);
         }
 
@@ -245,12 +249,12 @@ public class WeekTimeline : UserControl
             _header.Children.Add(label);
             for (int i = 1; i < 7; i++)
             {
-                var sep = new Line { X1 = LabelWidth + i * colWidth, X2 = LabelWidth + i * colWidth, Y1 = HeaderHeight, Y2 = HeaderHeight + band, StrokeThickness = 1, Opacity = 0.35 };
-                sep.SetResourceReference(Shape.StrokeProperty, "Muted");
+                var sep = new Line { X1 = LabelWidth + i * colWidth, X2 = LabelWidth + i * colWidth, Y1 = HeaderHeight, Y2 = HeaderHeight + band, StrokeThickness = 1 };
+                CalendarLook.GridLine(sep, "day", Crisp, 0.35);
                 _header.Children.Add(sep);
             }
-            var bottom = new Line { X1 = LabelWidth - 4, X2 = width, Y1 = HeaderHeight + band - 0.5, Y2 = HeaderHeight + band - 0.5, StrokeThickness = 1, Opacity = 0.35 };
-            bottom.SetResourceReference(Shape.StrokeProperty, "Muted");
+            var bottom = new Line { X1 = LabelWidth - 4, X2 = width, Y1 = HeaderHeight + band - 0.5, Y2 = HeaderHeight + band - 0.5, StrokeThickness = 1 };
+            CalendarLook.GridLine(bottom, "day", Crisp, 0.35);
             _header.Children.Add(bottom);
             foreach (var (ev, a, b, row) in allDay)
             {
@@ -279,8 +283,8 @@ public class WeekTimeline : UserControl
                 foreach (var (a, b) in spans)
                 {
                     if (b <= a) continue;
-                    var off = new System.Windows.Shapes.Rectangle { Width = colWidth, Height = Y(b) - Y(a), IsHitTestVisible = false, Opacity = 0.07 };
-                    off.SetResourceReference(Shape.FillProperty, "Muted");
+                    var off = new System.Windows.Shapes.Rectangle { Width = colWidth, Height = Y(b) - Y(a), IsHitTestVisible = false };
+                    CalendarLook.OffHours(off, Crisp);
                     Canvas.SetLeft(off, LabelWidth + i * colWidth);
                     Canvas.SetTop(off, Y(a));
                     _canvas.Children.Insert(0, off);
@@ -360,7 +364,7 @@ public class WeekTimeline : UserControl
     private void AddEvent(CalendarEvent ev, double x, double w, TimeSpan start, TimeSpan end)
     {
         double top = Y(start), height = Math.Max(3, Y(end) - top - 1);
-        var card = CalendarLook.EventCard(ev, w, height, 11, null);
+        var card = CalendarLook.EventCard(ev, w, height, 11, null, Crisp);
         Canvas.SetLeft(card, x);
         Canvas.SetTop(card, top);
         _canvas.Children.Add(card);

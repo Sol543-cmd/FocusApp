@@ -13,6 +13,22 @@ public partial class MainWindow
 {
     private DateTime? _calGoneTo;
 
+    /// <summary>From the quick-add box ("d" and a date): Focus comes to the front on the Calendar's week view, with that day marked.</summary>
+    private void OpenCalendarOn(DateTime date)
+    {
+        try
+        {
+            ShowFromTray();
+            WindowFront.Bring(this);
+            _calDate = date.Date;
+            _calGoneTo = date.Date;
+            CalWeekView.IsChecked = true;
+            NavCalendar.IsChecked = true;
+            RefreshCalendarTab();
+        }
+        catch (Exception ex) { Log.Error("OpenCalendarOn", ex); }
+    }
+
     private void CalGoBox_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
     {
         CalGoHint.Visibility = CalGoBox.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;

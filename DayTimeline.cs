@@ -35,6 +35,8 @@ public class DayTimeline : UserControl
     /// <summary>The Calendar page: a strip at the top for all-day events, from every calendar.</summary>
     public bool ShowAllDay { get; set; }
     private readonly Canvas _allDayBar = new() { Visibility = Visibility.Collapsed, ClipToBounds = true, HorizontalAlignment = HorizontalAlignment.Left };
+    /// <summary>The crisp look (Calendar page): near-black or white background, clear lines, solid events.</summary>
+    public bool Crisp { get; set; }
     /// <summary>How big the hours are: 1 fits the whole day; more makes them taller (scroll for the rest).</summary>
     public double SizeScale { get; set; } = 1;
     /// <summary>Lightly gray out the time outside the day's working hours.</summary>
@@ -204,6 +206,7 @@ public class DayTimeline : UserControl
 
     private void Render()
     {
+        if (Crisp) Background = CalendarLook.GridBackground(); else ClearValue(BackgroundProperty);
         _canvas.Children.Clear();
         double width = Math.Max(200, ActualWidth - 18);
 
@@ -234,8 +237,8 @@ public class DayTimeline : UserControl
             foreach (var (a, b) in spans)
             {
                 if (b <= a) continue;
-                var off = new Rectangle { Width = Math.Max(0, width - LabelWidth + 6), Height = Y(b) - Y(a), IsHitTestVisible = false, Opacity = 0.07 };
-                off.SetResourceReference(Shape.FillProperty, "Muted");
+                var off = new Rectangle { Width = Math.Max(0, width - LabelWidth + 6), Height = Y(b) - Y(a), IsHitTestVisible = false };
+                CalendarLook.OffHours(off, Crisp);
                 Canvas.SetLeft(off, LabelWidth - 6);
                 Canvas.SetTop(off, Y(a));
                 _canvas.Children.Add(off);
@@ -247,8 +250,8 @@ public class DayTimeline : UserControl
         {
             bool hour = t.Minutes == 0;
             // Hour lines light, half-hour lines lighter still, so the grid stays in the background.
-            var line = new Line { X1 = hour ? LabelWidth - 6 : LabelWidth, X2 = width, Y1 = Y(t), Y2 = Y(t), StrokeThickness = 1, Opacity = hour ? 0.28 : 0.12 };
-            line.SetResourceReference(Shape.StrokeProperty, "Muted");
+            var line = new Line { X1 = hour ? LabelWidth - 6 : LabelWidth, X2 = width, Y1 = Y(t), Y2 = Y(t), StrokeThickness = 1 };
+            CalendarLook.GridLine(line, hour ? "hour" : "half", Crisp, hour ? 0.28 : 0.12);
             _canvas.Children.Add(line);
             if (hour || PixelsPerMinute >= 1.2)
             {
@@ -259,7 +262,7 @@ public class DayTimeline : UserControl
                     Width = LabelWidth - 12,
                     TextAlignment = TextAlignment.Right
                 };
-                label.SetResourceReference(TextBlock.ForegroundProperty, hour ? "Text" : "Muted");
+                CalendarLook.TimeLabel(label, Crisp, hour ? "Text" : "Muted");
                 label.SetResourceReference(TextBlock.FontFamilyProperty, "HeadingFont");
                 Canvas.SetLeft(label, 0);
                 Canvas.SetTop(label, Y(t) - 8);
@@ -588,7 +591,7 @@ public class DayTimeline : UserControl
         double lane = (width - LabelWidth) * 0.48, laneWidth = lane / Math.Max(1, cols);
         // Its calendar's color, the time when there's room, Join for online meetings; click for details and Add to my day.
         Border? card = null;
-        card = CalendarLook.EventCard(ev, cols > 1 ? laneWidth - 2 : laneWidth, height, 12, EventClicked == null ? null : () => EventClicked?.Invoke(ev, card!));
+        card = CalendarLook.EventCard(ev, cols > 1 ? laneWidth - 2 : laneWidth, height, 12, EventClicked == null ? null : () => EventClicked?.Invoke(ev, card!), Crisp);
         Canvas.SetLeft(card, width - lane - 4 + col * laneWidth);
         Canvas.SetTop(card, top);
         return card;
@@ -664,8 +667,8 @@ public class DayTimeline : UserControl
             Canvas.SetTop(chip, 4 + eventRows * row);
             _allDayBar.Children.Add(chip);
         }
-        var line = new Line { X1 = LabelWidth - 6, X2 = width, Y1 = height - 0.5, Y2 = height - 0.5, StrokeThickness = 1, Opacity = 0.35 };
-        line.SetResourceReference(Shape.StrokeProperty, "Muted");
+        var line = new Line { X1 = LabelWidth - 6, X2 = width, Y1 = height - 0.5, Y2 = height - 0.5, StrokeThickness = 1 };
+        CalendarLook.GridLine(line, "day", Crisp, 0.35);
         _allDayBar.Children.Add(line);
         return height;
     }

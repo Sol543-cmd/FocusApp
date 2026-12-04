@@ -22,6 +22,49 @@ public static class CalendarLook
         try { return (Color)ColorConverter.ConvertFromString(hex); } catch { return Color.FromRgb(0x3B, 0x82, 0xD6); }
     }
 
+    /// <summary>The calendar's color as a solid block for a dark grid (a little deeper, so white text reads well).</summary>
+    public static Brush Solid(string hex)
+    {
+        var c = ColorOf(hex);
+        var b = new SolidColorBrush(Color.FromRgb((byte)(c.R * 0.70), (byte)(c.G * 0.70), (byte)(c.B * 0.70)));
+        b.Freeze();
+        return b;
+    }
+
+    private static Color Lighter(Color c) => Color.FromRgb((byte)(c.R + (255 - c.R) * 0.35), (byte)(c.G + (255 - c.G) * 0.35), (byte)(c.B + (255 - c.B) * 0.35));
+
+    // ---------- The crisp calendar grid (Calendar page): clear lines on a near-black page (or white in light themes) ----------
+
+    private static SolidColorBrush Frozen(byte a, byte r, byte g, byte b) { var x = new SolidColorBrush(Color.FromArgb(a, r, g, b)); x.Freeze(); return x; }
+    /// <summary>The calendar's own background.</summary>
+    public static Brush GridBackground() => ThemeManager.IsDark ? Frozen(255, 0x10, 0x12, 0x13) : Frozen(255, 0xFF, 0xFF, 0xFF);
+
+    /// <summary>Styles a grid line: "hour", "half" (faint, dotted) or "day" (the day separators). Soft: the old look.</summary>
+    public static void GridLine(System.Windows.Shapes.Line line, string kind, bool crisp, double softOpacity)
+    {
+        if (!crisp) { line.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "Muted"); line.Opacity = softOpacity; return; }
+        bool dark = ThemeManager.IsDark;
+        double a = kind switch { "half" => dark ? 0.10 : 0.09, "day" => dark ? 0.30 : 0.26, _ => dark ? 0.22 : 0.20 };
+        line.Stroke = dark ? Frozen((byte)(a * 255), 200, 208, 206) : Frozen((byte)(a * 255), 60, 64, 67);
+        line.Opacity = 1;
+        if (kind == "half") line.StrokeDashArray = new DoubleCollection { 1, 3 };
+    }
+
+    /// <summary>The time outside the working day: a shade darker (or grayer in light themes).</summary>
+    public static void OffHours(System.Windows.Shapes.Rectangle r, bool crisp)
+    {
+        if (!crisp) { r.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "Muted"); r.Opacity = 0.07; return; }
+        r.Fill = ThemeManager.IsDark ? Frozen(80, 0, 0, 0) : Frozen(16, 60, 64, 67);
+        r.Opacity = 1;
+    }
+
+    /// <summary>Time labels: brighter on the crisp dark grid.</summary>
+    public static void TimeLabel(TextBlock t, bool crisp, string softBrush = "Muted")
+    {
+        if (crisp && ThemeManager.IsDark) t.Foreground = Frozen(255, 0xB9, 0xC3, 0xC0);
+        else t.SetResourceReference(TextBlock.ForegroundProperty, softBrush);
+    }
+
     public static Brush Tint(string hex, double alpha)
     {
         var c = ColorOf(hex);
@@ -47,16 +90,18 @@ public static class CalendarLook
     }
 
     /// <summary>A calendar event as a card: its calendar's color, the title (bold), the time and place when there's room.</summary>
-    public static Border EventCard(CalendarEvent ev, double width, double height, double font, Action? addToDay)
+    public static Border EventCard(CalendarEvent ev, double width, double height, double font, Action? addToDay, bool crisp = false)
     {
         string hex = CalendarService.ColorOf(ev);
+        // Crisp (the Calendar page): in dark themes a solid block of the calendar's color with white text; in light, a stronger tint.
+        bool solid = crisp && ThemeManager.IsDark && ev.Busy;
         var stack = new StackPanel();
         var title = new TextBlock
         {
             Text = ev.Busy ? ev.Title : ev.Title + " (free)", FontSize = font, FontWeight = FontWeights.SemiBold,
             TextTrimming = TextTrimming.CharacterEllipsis, Visibility = height < 13 ? Visibility.Collapsed : Visibility.Visible
         };
-        title.SetResourceReference(TextBlock.ForegroundProperty, "Text");
+        if (solid) title.Foreground = Brushes.White; else title.SetResourceReference(TextBlock.ForegroundProperty, "Text");
         stack.Children.Add(title);
         if (height >= font * 2.9)
         {
@@ -65,8 +110,8 @@ public static class CalendarLook
                 Text = $"{ev.Start:t} – {ev.End:t}" + (ev.Location.Length > 0 && !ev.Location.StartsWith("http") ? " · " + ev.Location : ""),
                 FontSize = font - 1, TextTrimming = TextTrimming.CharacterEllipsis
             };
-            when.SetResourceReference(TextBlock.ForegroundProperty, "Text");
-            when.Opacity = 0.8;
+            if (solid) when.Foreground = Brushes.White; else when.SetResourceReference(TextBlock.ForegroundProperty, "Text");
+            when.Opacity = solid ? 0.86 : 0.8;
             stack.Children.Add(when);
         }
         var layers = new Grid();
@@ -82,7 +127,8 @@ public static class CalendarLook
             Width = Math.Max(4, width), Height = height, CornerRadius = new CornerRadius(5),
             BorderThickness = new Thickness(4, 0, 0, 0), Padding = new Thickness(6, height < 22 ? 0 : 3, 4, 0),
             Child = layers, ClipToBounds = true, Cursor = Cursors.Hand,
-            Background = Tint(hex, ev.Busy ? 0.34 : 0.14), BorderBrush = new SolidColorBrush(ColorOf(hex)),
+            Background = solid ? Solid(hex) : Tint(hex, ev.Busy ? (crisp ? 0.30 : 0.34) : 0.14),
+            BorderBrush = new SolidColorBrush(solid ? Lighter(ColorOf(hex)) : ColorOf(hex)),
             ToolTip = Details(ev)
         };
         // With an owner that can add it to the day, the owner shows the menu (with these details); otherwise the details here.
