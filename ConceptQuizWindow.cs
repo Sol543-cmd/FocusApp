@@ -16,7 +16,7 @@ namespace FocusApp;
 public sealed class ConceptQuizWindow : Window
 {
     private static readonly SolidColorBrush Good = new(Color.FromRgb(0x5C, 0xC8, 0x8A)), Bad = new(Color.FromRgb(0xE0, 0x70, 0x5F));
-    private readonly System.Drawing.Rectangle _screen;
+    private System.Drawing.Rectangle _screen;
     private readonly QuizPack? _learnPack;
     private readonly Action<bool> _finished;
     private readonly StackPanel _page = new() { MaxWidth = 760, Margin = new Thickness(24, 10, 24, 40) };
@@ -56,7 +56,12 @@ public sealed class ConceptQuizWindow : Window
         Content = root;
 
         SourceInitialized += (_, _) => FitToScreen();
-        Loaded += (_, _) => { FitToScreen(); Activate(); };
+        Loaded += (_, _) =>
+        {
+            FitToScreen(); Activate();
+            // Other screens dimmed; click one to practice there.
+            PracticeScreens.Begin(this, _screen, r => { _screen = r; PracticeScreens.Place(this, r); });
+        };
         PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape) { _done = true; Close(); } };
         Closed += (_, _) => _finished(_round.Count > 0 && _index >= _round.Count);
         Begin(review: learnPack == null);

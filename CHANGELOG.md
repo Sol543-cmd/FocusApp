@@ -3,6 +3,29 @@
 Each version gets a "## x.y.z" heading. The GitHub build uses the section that matches
 <Version> in FocusApp.csproj as the release notes, and Focus shows them when it offers the update.
 
+## 1.7.41
+
+- Practice on several screens: while Greek words, alphabet, concepts, BMA, Books practice, Book flashcards or Timeline is
+  up, every other screen is dimmed and can't be clicked. Each dimmed screen says "Click to practice here": one click
+  moves the practice to that screen (say, from a laptop to the big monitor). It still pops up on the screen you're
+  working on, and never during a call.
+- Includes everything in 1.7.40 (BMA, waiting for calls, practice pop-ups like Greek, days off from other computers).
+
+## 1.7.40
+
+- Biblical Mastery Academy inside Focus: BMA (tutor.biblicalmastery.academy) comes up large and centered with the rest of
+  the screen dimmed, like Greek practice. Sign in once; Focus keeps you signed in. It has its own row on the Training
+  page's practice timeline (3 times a day to start: drag, add or remove them). At a timeline time Done unlocks after 3
+  minutes, and Done marks that time done. It's also in the dashboard's Training menu and on the Training page.
+  Switch it off in Settings, Features.
+- Calls: no practice, lesson or BMA pops up while another app is using your microphone or camera (Teams, Zoom, a call),
+  even when the meeting isn't on your calendar or runs over. It waits until 5 minutes after the call ends. If a call
+  starts while BMA is up, "Close for the call" closes it, and it comes back after the call.
+- Books practice, Book flashcards and Timeline now pop up like Greek practice: over the screen you're working on, on top,
+  with no separate window to slip behind your work.
+- Training off: a day you turn off on another computer (or ahead of time) now counts on this one straight away, whether
+  or not you've started your day. Before, a running Focus only noticed after a restart, and could switch it back on.
+
 ## 1.7.39
 
 - Calendar: sharper contrast. In dark themes the calendar is near-black with clear hour and day lines, faint dotted

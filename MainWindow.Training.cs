@@ -58,7 +58,13 @@ public partial class MainWindow
             try { Course.ReloadEvents(raiseChanged: true); } catch (Exception ex) { Log.Error("Training.Reload", ex); }
             AdoptSharedPracticeTimes(); // timelines changed on another computer
         }
-        if (_lessonWindow != null || _lessonPrompt != null || _conceptQuiz != null || VocabWindow.IsShowing) return;
+        // Training off set on another computer (or the phone) counts here straight away, day started or not.
+        if (Course.ReloadSharedDays())
+        {
+            try { PaintPlanTrainingBtn(); RecalcTimes(); RefreshDashboard(full: true); if (NavTraining.IsChecked == true) RefreshTraining(); }
+            catch (Exception ex) { Log.Error("Days off from another computer: refresh", ex); }
+        }
+        if (_lessonWindow != null || _lessonPrompt != null || _conceptQuiz != null || VocabWindow.IsShowing || BmaWindow.IsShowing) return;
         // Weekend pause: practice only when you start it (a lesson you put on this weekend day on the Training page still comes up).
         if (PracticePausedToday()) { if (Course.Config.WeekPlan.TryGetValue(Course.Today, out var wp) && !wp.Default) LessonTime(DateTime.Now.TimeOfDay); return; }
         var now = DateTime.Now.TimeOfDay;
@@ -300,6 +306,7 @@ public partial class MainWindow
             w.BrowseTimeline = () => new TimelineBrowserWindow { Owner = w }.Show();
             w.AddToTopBar(TimelineModeBar(review, era, from, to));
             w.Closed += (_, _) => { Course.Pinned = null; Course.UseToday(); _refreshCoursePage?.Invoke(); };
+            w.AsPopup(); // like Greek practice: over the screen you're working on
             OpenTrainingWindow(w, blocking: false);
         }
         catch (Exception ex) { Log.Error("Timeline practice", ex); Course.UseToday(); }

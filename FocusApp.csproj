@@ -10,7 +10,7 @@
     <AssemblyName>FocusApp</AssemblyName>
     <RootNamespace>FocusApp</RootNamespace>
     <ApplicationIcon>app.ico</ApplicationIcon>
-    <Version>1.7.39</Version>
+    <Version>1.7.41</Version>
     <Product>Focus</Product>
   </PropertyGroup>
 
@@ -30,6 +30,11 @@
     <Resource Include="logo-mask.png" />
     <Resource Include="Fonts\FocusCormorant-SemiBold.ttf" />
     <EmbeddedResource Include="GreekWords.tsv" LogicalName="FocusApp.GreekWords.tsv" />
+  </ItemGroup>
+
+  <!-- Biblical Mastery Academy inside Focus (the Edge engine that comes with Windows 10 and 11). -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
   </ItemGroup>
 
   <!-- Where updates come from. The GitHub build fills this in (owner/repo); local builds leave it empty and never check. -->

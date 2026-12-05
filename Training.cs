@@ -528,6 +528,8 @@ public class CourseConfig
     /// Synced with the rest of the course settings, so it's off on every computer.
     /// </summary>
     public Dictionary<string, string> DaysOff { get; set; } = new();
+    /// <summary>When each day's setting last changed (UTC), so two computers keep the newest choice (1.7.40).</summary>
+    public Dictionary<string, DateTime> DaysOffAt { get; set; } = new();
     /// <summary>Catch-ups you let go ("courseId|yyyy-MM-dd").</summary>
     public List<string> SkippedCatchUps { get; set; } = new();
     // From before the library (one book only); moved into Courses when first loaded.
@@ -642,6 +644,7 @@ public static class Course
             Directory.CreateDirectory(Dir);
             string cfg = Path.Combine(Dir, "course.json");
             Config = File.Exists(cfg) ? JsonSerializer.Deserialize<CourseConfig>(File.ReadAllText(cfg)) ?? new() : new();
+            _configSeen = File.Exists(cfg) ? File.GetLastWriteTimeUtc(cfg) : DateTime.MinValue;
             if (Config.Courses.Count == 0 && Directory.Exists(Path.Combine(Dir, Config.Id)))
             {
                 // The first book, from before the library.
@@ -676,8 +679,10 @@ public static class Course
     {
         string key = Ymd(day);
         if (mode.Length == 0) Config.DaysOff.Remove(key); else Config.DaysOff[key] = mode;
+        Config.DaysOffAt[key] = DateTime.UtcNow;
         string cutoff = Ymd(DateTime.Today.AddDays(-30));
         foreach (var old in Config.DaysOff.Keys.Where(k => string.CompareOrdinal(k, cutoff) < 0).ToList()) Config.DaysOff.Remove(old);
+        foreach (var old in Config.DaysOffAt.Keys.Where(k => string.CompareOrdinal(k, cutoff) < 0).ToList()) Config.DaysOffAt.Remove(old);
         SaveConfig();
     }
 
@@ -1034,11 +1039,62 @@ public static class Course
                 string oldest = Ymd(DateTime.Today.AddDays(-14));
                 foreach (var (day, plan) in disk.WeekPlan)
                     if (string.CompareOrdinal(day, oldest) >= 0 && (!Config.WeekPlan.TryGetValue(day, out var mine) || plan.At > mine.At)) Config.WeekPlan[day] = plan;
+                MergeDaysOff(disk);
             }
         }
         catch (Exception ex) { Log.Error("Course.SaveConfig merge", ex); }
-        WriteAtomic(Path.Combine(Dir, "course.json"), JsonSerializer.Serialize(Config, new JsonSerializerOptions { WriteIndented = true }));
+        string path = Path.Combine(Dir, "course.json");
+        WriteAtomic(path, JsonSerializer.Serialize(Config, new JsonSerializerOptions { WriteIndented = true }));
+        try { _configSeen = File.GetLastWriteTimeUtc(path); } catch { }
         Changed?.Invoke();
+    }
+
+    private static DateTime _configSeen = DateTime.MinValue;
+
+    /// <summary>
+    /// Days off set on another computer (or the phone): takes each day's newest choice. Days set before 1.7.40 have no
+    /// time, so a day off there is kept unless this computer changed that day itself.
+    /// </summary>
+    private static bool MergeDaysOff(CourseConfig disk)
+    {
+        bool changed = false;
+        foreach (var day in disk.DaysOff.Keys.Concat(disk.DaysOffAt.Keys).Distinct().ToList())
+        {
+            bool theirsTimed = disk.DaysOffAt.TryGetValue(day, out var theirAt);
+            bool mineTimed = Config.DaysOffAt.TryGetValue(day, out var myAt);
+            if (theirsTimed ? mineTimed && myAt >= theirAt : mineTimed) continue;
+            string theirs = disk.DaysOff.TryGetValue(day, out var v) ? v : "";
+            string mine = Config.DaysOff.TryGetValue(day, out var m) ? m : "";
+            if (theirsTimed) Config.DaysOffAt[day] = theirAt;
+            if (theirs == mine) continue;
+            if (theirs.Length == 0) Config.DaysOff.Remove(day); else Config.DaysOff[day] = theirs;
+            changed = true;
+        }
+        return changed;
+    }
+
+    /// <summary>
+    /// Every 30 seconds: if the course settings changed on another computer, takes its days off and changed weeks, so
+    /// "Training off" works on every computer straight away (it used to need Focus to restart, and a save here could undo it).
+    /// </summary>
+    public static bool ReloadSharedDays()
+    {
+        try
+        {
+            string path = Path.Combine(Dir, "course.json");
+            if (!File.Exists(path)) return false;
+            var stamp = File.GetLastWriteTimeUtc(path);
+            if (stamp == _configSeen) return false;
+            _configSeen = stamp;
+            if (JsonSerializer.Deserialize<CourseConfig>(File.ReadAllText(path)) is not CourseConfig disk) return false;
+            bool changed = MergeDaysOff(disk);
+            string oldest = Ymd(DateTime.Today.AddDays(-14));
+            foreach (var (day, plan) in disk.WeekPlan)
+                if (string.CompareOrdinal(day, oldest) >= 0 && (!Config.WeekPlan.TryGetValue(day, out var mine) || plan.At > mine.At)) { Config.WeekPlan[day] = plan; changed = true; }
+            if (changed) { Log.Write("Course: days off or weeks changed on another computer"); Changed?.Invoke(); }
+            return changed;
+        }
+        catch (Exception ex) { Log.Error("Course.ReloadSharedDays", ex); return false; }
     }
 
     private static void WriteAtomic(string path, string text)

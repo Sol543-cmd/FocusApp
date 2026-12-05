@@ -62,6 +62,7 @@ public partial class MainWindow
                 : new LessonWindow(title, round, null, _ => { }); // outlines aren't reviewed in Books practice
             w.AddToTopBar(ModeBar(cards, review, Course.Current.Id, lesson));
             w.Closed += (_, _) => { Course.Pinned = null; Course.UseToday(); }; // back to the day's book
+            w.AsPopup(); // like Greek practice: over the screen you're working on
             OpenTrainingWindow(w, blocking: false);
         }
         catch (Exception ex) { Log.Error("Book practice", ex); Course.UseToday(); }

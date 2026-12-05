@@ -195,12 +195,13 @@ public partial class MainWindow
     /// </summary>
     private void CloseWhatWasLeftOpen()
     {
-        if (!VocabWindow.IsShowing && _lessonWindow == null) return;
+        if (!VocabWindow.IsShowing && !BmaWindow.IsShowing && _lessonWindow == null) return;
         if (IdleTime() < TimeSpan.FromMinutes(5)) return;
         var now = DateTime.Now;
         DateTime ResetAfter(DateTime opened) =>
             PracticeDayEnd is TimeSpan end && opened.Date == now.Date && opened.TimeOfDay < end ? now.Date + end : opened.Date.AddDays(1);
         if (VocabWindow.IsShowing && now >= ResetAfter(VocabWindow.OpenedAt)) { VocabWindow.CloseForToday(); Log.Write("Practice reset: closed a round left open"); }
+        if (BmaWindow.IsShowing && now >= ResetAfter(BmaWindow.OpenedAt)) { BmaWindow.CloseForToday(); Log.Write("Practice reset: closed BMA left open"); }
         if (_lessonWindow != null && now >= ResetAfter(_lessonWindow.OpenedAt)) { _lessonWindow.CloseForToday(); Log.Write("Practice reset: closed a lesson or review left open (a lesson moves to tomorrow)"); }
     }
 
@@ -291,10 +292,14 @@ public partial class MainWindow
         (_settings.PauseWeekends && DateTime.Today.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday)
         || Course.DayOff(DateTime.Today) == "off"; // training off today (Day plan or Training page)
 
-    /// <summary>True during a meeting, a break or lunch: practice and lesson reminders wait until it's over.</summary>
+    /// <summary>
+    /// True during a meeting, a break or lunch, or a call (another app using the mic or camera, until 5 minutes after it
+    /// ends, for meetings that aren't on the calendar or run over): practice and lesson reminders wait until it's over.
+    /// </summary>
     private bool PracticeMustWait()
     {
         if (InMeetingOrLunch()) return true;
+        if (CallDetector.OnCallOrJustEnded(TimeSpan.FromMinutes(5))) return true;
         if (_runner.IsRunning && _runner.Current is PlanBlock cur) return cur.Kind == BlockKind.Break;
         try
         {

@@ -50,6 +50,7 @@ public static class Features
         // Focus
         new Feature("concepts", "Concepts practice", "Rounds matching your own questions to their answers.", "Focus"),
         new Feature("alphabet", "Greek alphabet practice", "Rounds matching Greek letters to their modern Greek sounds.", "Focus"),
+        new Feature("bma", "Biblical Mastery Academy", "BMA comes up at the times on its practice timeline, signed in and ready (3 minutes at least).", "Focus"),
         new Feature("greek", "Greek practice", "Rounds of Greek vocabulary matching pop up a few times a day (never in meetings or lunch).", "Focus"),
         new Feature("focusKey", "Start-focus key", "Ctrl+Shift+F anywhere starts or stops a quick focus session.", "Focus"),
         new Feature("dashTaskEditing", "Task editing on the dashboard", "Edit tasks, add from your list, and print from the dashboard.", "Focus"),

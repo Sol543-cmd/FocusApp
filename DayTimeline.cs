@@ -295,7 +295,7 @@ public class DayTimeline : UserControl
             tag.SetResourceReference(Border.BackgroundProperty, "Panel");
             // Each practice in its own color (the same as the Training page's lanes).
             var practiceKey = name switch { "Greek words" => "words", "Greek alphabet" => "alphabet", "Greek concepts" => "concepts", "Book lesson" => "lesson",
-                                    "Books practice" => "allbooks", "Book flashcards" => "cardreview", "Timeline" => "timeline", _ => "" };
+                                    "Books practice" => "allbooks", "Book flashcards" => "cardreview", "Timeline" => "timeline", "BMA" => "bma", _ => "" };
             if (practiceKey.Length > 0) tag.BorderBrush = MainWindow.PracticeBrush(practiceKey); else tag.SetResourceReference(Border.BorderBrushProperty, "FocusBrush");
             ((TextBlock)tag.Child).SetResourceReference(TextBlock.ForegroundProperty, "Text");
             tag.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));

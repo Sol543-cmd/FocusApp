@@ -222,9 +222,11 @@ public partial class MainWindow
                  {
                      ("words", "Greek words", () => DashGreek_Click(this, new RoutedEventArgs())),
                      ("alphabet", "Greek alphabet", () => DashAlpha_Click(this, new RoutedEventArgs())),
-                     ("concepts", "Greek concepts", () => StartConceptQuiz(fromMenu: true))
+                     ("concepts", "Greek concepts", () => StartConceptQuiz(fromMenu: true)),
+                     ("bma", "BMA", () => StartBma())
                  })
         {
+            if (p == "bma" && !_settings.On("bma")) continue;
             string status;
             try
             {
@@ -472,7 +474,7 @@ public partial class MainWindow
         int lessonsDone = Course.DoneTodayCount(), lessonSeen = 0;
         var lessonTimes = rounds.Where(r => r.Name == "Book lesson").Select(r => r.At).ToList();
         var greekDone = new Dictionary<string, HashSet<TimeSpan>>();
-        foreach (var (p, name) in new[] { ("words", "Greek words"), ("alphabet", "Greek alphabet"), ("concepts", "Greek concepts") })
+        foreach (var (p, name) in new[] { ("words", "Greek words"), ("alphabet", "Greek alphabet"), ("concepts", "Greek concepts"), ("bma", "BMA") })
         {
             try
             {

@@ -159,6 +159,7 @@ public partial class MainWindow
                 {
                     case "alphabet": if (_alphaLaterSlot >= 0 && done.Contains(_alphaLaterSlot)) _alphaLaterSlot = -1; break;
                     case "concepts": if (_conceptLaterSlot >= 0 && done.Contains(_conceptLaterSlot)) _conceptLaterSlot = -1; break;
+                    case "bma": break;
                     default: if (_vocabLaterSlot >= 0 && done.Contains(_vocabLaterSlot)) _vocabLaterSlot = -1; break;
                 }
             }

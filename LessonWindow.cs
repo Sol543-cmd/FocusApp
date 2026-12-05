@@ -74,6 +74,36 @@ public partial class LessonWindow : Window
         Close();
     }
 
+    /// <summary>
+    /// Practice rounds (Books practice, Book flashcards, Timeline) come up the way Greek practice does (1.7.40): over the
+    /// whole screen you're working on, on top, with no taskbar button, so they can't slip behind your work. Close still works.
+    /// </summary>
+    public void AsPopup()
+    {
+        _popupScreen = VocabWindow.WorkingScreenBounds();
+        WindowStyle = WindowStyle.None;
+        ResizeMode = ResizeMode.NoResize;
+        WindowState = WindowState.Normal;
+        WindowStartupLocation = WindowStartupLocation.Manual;
+        Topmost = true;
+        ShowInTaskbar = false;
+        void Fit()
+        {
+            var source = PresentationSource.FromVisual(this);
+            double sx = source?.CompositionTarget?.TransformFromDevice.M11 ?? 1, sy = source?.CompositionTarget?.TransformFromDevice.M22 ?? 1;
+            Left = _popupScreen.Left * sx; Top = _popupScreen.Top * sy; Width = _popupScreen.Width * sx; Height = _popupScreen.Height * sy;
+        }
+        SourceInitialized += (_, _) => Fit();
+        Loaded += (_, _) =>
+        {
+            Fit(); Activate();
+            // Other screens dimmed; click one to practice there.
+            PracticeScreens.Begin(this, _popupScreen, r => { _popupScreen = r; PracticeScreens.Place(this, r); });
+        };
+    }
+
+    private System.Drawing.Rectangle _popupScreen;
+
     /// <summary>True when the lesson was left part-way (its place is saved).</summary>
     public bool LeftPartWay => TrackProgress && !_done && _stepsDone.Count > 0;
 

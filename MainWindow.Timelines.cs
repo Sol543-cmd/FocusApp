@@ -19,7 +19,7 @@ namespace FocusApp;
 /// </summary>
 public partial class MainWindow
 {
-    private static readonly string[] Practices = { "words", "alphabet", "concepts" };
+    private static readonly string[] Practices = { "words", "alphabet", "concepts", "bma" };
     private const int SnapMinutes = 15;
     private const int MaxRounds = 12;
     private Window? _timelineWindow;
@@ -52,6 +52,7 @@ public partial class MainWindow
     {
         "alphabet" => _settings.AlphaPerDay,
         "concepts" => _settings.ConceptPerDay,
+        "bma" => _settings.BmaPerDay,
         _ => _settings.VocabPerDay
     };
 
@@ -59,7 +60,8 @@ public partial class MainWindow
     {
         ["words"] = $"{_settings.VocabPerDay}|{_settings.VocabFrom}|{_settings.VocabTo}",
         ["alphabet"] = $"{_settings.AlphaPerDay}|{_settings.AlphaFrom}|{_settings.AlphaTo}",
-        ["concepts"] = $"{_settings.ConceptPerDay}|{_settings.ConceptFrom}|{_settings.ConceptTo}"
+        ["concepts"] = $"{_settings.ConceptPerDay}|{_settings.ConceptFrom}|{_settings.ConceptTo}",
+        ["bma"] = $"{_settings.BmaPerDay}"
     };
 
     /// <summary>
@@ -82,6 +84,7 @@ public partial class MainWindow
     {
         "alphabet" => _settings.AlphaDone,
         "concepts" => _settings.ConceptDone,
+        "bma" => _settings.BmaDone,
         _ => _settings.VocabDone
     };
 
@@ -91,6 +94,7 @@ public partial class MainWindow
         {
             case "alphabet": _settings.AlphaDone = record; break;
             case "concepts": _settings.ConceptDone = record; break;
+            case "bma": _settings.BmaDone = record; break;
             default: _settings.VocabDone = record; break;
         }
     }
@@ -114,6 +118,7 @@ public partial class MainWindow
             {
                 case "alphabet": _settings.AlphaPerDay = count; if (count > 0) { _settings.AlphaFrom = from; _settings.AlphaTo = to; } break;
                 case "concepts": _settings.ConceptPerDay = count; if (count > 0) { _settings.ConceptFrom = from; _settings.ConceptTo = to; } break;
+                case "bma": _settings.BmaPerDay = count; break;
                 default: _settings.VocabPerDay = Math.Max(1, count); if (count > 0) { _settings.VocabFrom = from; _settings.VocabTo = to; } break;
             }
         }
@@ -139,14 +144,14 @@ public partial class MainWindow
     private bool TryTimelineRounds()
     {
         MergePracticeDoneFromOtherComputers(); // a round done on another computer counts here too
-        if (VocabWindow.IsShowing || _conceptQuiz != null || Application.Current.Windows.OfType<FlashWindow>().Any()) return true;
+        if (VocabWindow.IsShowing || BmaWindow.IsShowing || _conceptQuiz != null || Application.Current.Windows.OfType<FlashWindow>().Any()) return true;
         if (_lessonWindow != null || _lessonPrompt != null || LessonGoesFirst()) return true; // a chain: the lesson first, then the rounds, back to back
         var now = DateTime.Now;
         foreach (var p in Practices)
         {
-            bool on = p switch { "alphabet" => _settings.On("alphabet"), "concepts" => _settings.On("concepts") && Concepts.Cards.Count >= 2, _ => _settings.On("greek") };
-            var laterUntil = p switch { "alphabet" => _alphaLaterUntil, "concepts" => _conceptLaterUntil, _ => _vocabLaterUntil };
-            int laterSlot = p switch { "alphabet" => _alphaLaterSlot, "concepts" => _conceptLaterSlot, _ => _vocabLaterSlot };
+            bool on = p switch { "alphabet" => _settings.On("alphabet"), "concepts" => _settings.On("concepts") && Concepts.Cards.Count >= 2, "bma" => _settings.On("bma"), _ => _settings.On("greek") };
+            var laterUntil = p switch { "alphabet" => _alphaLaterUntil, "concepts" => _conceptLaterUntil, "bma" => DateTime.MinValue, _ => _vocabLaterUntil };
+            int laterSlot = p switch { "alphabet" => _alphaLaterSlot, "concepts" => _conceptLaterSlot, "bma" => -1, _ => _vocabLaterSlot };
             if (!on || now < laterUntil) continue;
             var slots = SlotsFor(PerDayFor(p), p);
             var done = DoneToday(DoneRecordFor(p));
@@ -171,6 +176,7 @@ public partial class MainWindow
             {
                 case "alphabet": StartAlphaRound(due); break;
                 case "concepts": StartConceptRound(due); break;
+                case "bma": StartBmaRound(due); break;
                 default: StartVocabRound(due); break;
             }
             return true;
@@ -232,10 +238,10 @@ public partial class MainWindow
     {
         if (_timelineWindow != null) { _timelineWindow.Activate(); return; }
 
-        var names = new Dictionary<string, string> { ["words"] = "Words", ["alphabet"] = "Alphabet", ["concepts"] = "Concepts", ["lesson"] = "Book lesson", ["allbooks"] = "Books practice", ["cardreview"] = "Book flashcards", ["timeline"] = "Timeline" };
+        var names = new Dictionary<string, string> { ["bma"] = "BMA", ["words"] = "Words", ["alphabet"] = "Alphabet", ["concepts"] = "Concepts", ["lesson"] = "Book lesson", ["allbooks"] = "Books practice", ["cardreview"] = "Book flashcards", ["timeline"] = "Timeline" };
         var rows = Practices.Concat(new[] { "lesson", "cardreview", "allbooks", "timeline" }).ToArray();
-        var colors = new Dictionary<string, string> { ["words"] = "FocusBrush", ["alphabet"] = "BreakBrush", ["concepts"] = "PriorityHigh", ["lesson"] = "MeetingBrush", ["cardreview"] = "PriorityNormal", ["allbooks"] = "Muted", ["timeline"] = "Text" };
-        var features = new Dictionary<string, string> { ["words"] = "greek", ["alphabet"] = "alphabet", ["concepts"] = "concepts" };
+        var colors = new Dictionary<string, string> { ["bma"] = "FocusBrush", ["words"] = "FocusBrush", ["alphabet"] = "BreakBrush", ["concepts"] = "PriorityHigh", ["lesson"] = "MeetingBrush", ["cardreview"] = "PriorityNormal", ["allbooks"] = "Muted", ["timeline"] = "Text" };
+        var features = new Dictionary<string, string> { ["bma"] = "bma", ["words"] = "greek", ["alphabet"] = "alphabet", ["concepts"] = "concepts" };
         var work = rows.ToDictionary(p => p, p => p switch
         {
             "lesson" => TrainingTimes(),

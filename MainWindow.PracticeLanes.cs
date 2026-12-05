@@ -21,7 +21,7 @@ public partial class MainWindow
     {
         ("words", "Greek words", "#6FB5A8"), ("alphabet", "Greek alphabet", "#8FA8E0"), ("concepts", "Greek concepts", "#C79BE0"),
         ("lesson", "Book lesson", "#F0D27A"), ("allbooks", "Books practice", "#E5A65E"), ("cardreview", "Book flashcards", "#E58FB0"),
-        ("timeline", "Timeline", "#A9CC72")
+        ("timeline", "Timeline", "#A9CC72"), ("bma", "BMA", "#6FA3D9")
     };
 
     /// <summary>Each practice's color (the Day plan and Dashboard markers use these too).</summary>
@@ -36,6 +36,7 @@ public partial class MainWindow
         "words" => _settings.On("greek"),
         "alphabet" => _settings.On("alphabet"),
         "concepts" => _settings.On("concepts"),
+        "bma" => _settings.On("bma"),
         "lesson" => Course.Config.On && Course.Config.Courses.Count > 0,
         "allbooks" => Course.Config.Courses.Count > 0,
         "cardreview" => Course.Config.CardReviewOn && Course.Config.Courses.Count > 0,

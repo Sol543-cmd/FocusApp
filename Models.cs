@@ -1026,6 +1026,9 @@ public class AppSettings
     /// <summary>The Greek lesson the concept quiz's Learn mode uses ("" = the most recent pack).</summary>
     public string ConceptQuizLesson { get; set; } = "";
     public string ConceptDone { get; set; } = "";
+    /// <summary>Biblical Mastery Academy (1.7.40): its rounds a day (before its timeline is set) and today's done rounds.</summary>
+    public int BmaPerDay { get; set; } = 3;
+    public string BmaDone { get; set; } = "";
     public bool VocabAwayOn { get; set; }
     public int VocabAwayMinutes { get; set; } = 90;
     public bool AlphaAwayOn { get; set; }

@@ -25,7 +25,7 @@ public partial class VocabWindow : Window
         { Color.FromRgb(0x24, 0x6F, 0xE0), Color.FromRgb(0x88, 0x4D, 0xFF), Color.FromRgb(0xEB, 0x89, 0x09), Color.FromRgb(0x14, 0xAA, 0xF5),
           Color.FromRgb(0xB8, 0x25, 0x6F), Color.FromRgb(0x05, 0x85, 0x27) };
 
-    private readonly System.Drawing.Rectangle _screen;
+    private System.Drawing.Rectangle _screen;
     private readonly Action<bool>? _finished;          // true = done, false = later
     private List<VocabCard> _round = new();             // the words still being matched
     private readonly HashSet<string> _missed = new();   // missed at least once this time
@@ -54,6 +54,7 @@ public partial class VocabWindow : Window
             Open.Add(w);
             w.Show();
             WindowFront.Bring(w);
+            PracticeScreens.Begin(w, screen.Bounds, w.MoveTo); // other screens dimmed; click one to practice there
         }
         catch (Exception ex)
         {
@@ -134,6 +135,18 @@ public partial class VocabWindow : Window
     }
 
     /// <summary>Covers the whole screen, in real pixels (works with any display scaling).</summary>
+    /// <summary>Moves the round onto another screen (clicked from its dimmed shade).</summary>
+    private void MoveTo(System.Drawing.Rectangle screen)
+    {
+        _screen = screen;
+        PracticeScreens.Place(this, screen);
+        Dispatcher.BeginInvoke(new Action(() =>
+        {
+            Card.Width = Math.Max(600, Math.Min(1200, ActualWidth - 80));
+            TilesScroll.MaxHeight = Math.Max(300, ActualHeight - 300);
+        }), System.Windows.Threading.DispatcherPriority.Loaded);
+    }
+
     private void FitToScreen()
     {
         var source = PresentationSource.FromVisual(this);

@@ -35,6 +35,7 @@ public partial class MainWindow
         Add("Greek Concepts", () => StartConceptQuiz(fromMenu: true));
         Add("Greek Vocab", () => DashGreek_Click(this, new RoutedEventArgs()));
         Add("Greek Alphabet", () => DashAlpha_Click(this, new RoutedEventArgs()));
+        Add("Biblical Mastery Academy", () => StartBma());
         Add("Timeline", () => StartTimelinePractice());
         Add("Books practice", () => StartBooksPractice());
         Add("Book flashcards", () => StartBookFlashcards());
