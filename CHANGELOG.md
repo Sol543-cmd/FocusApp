@@ -3,6 +3,24 @@
 Each version gets a "## x.y.z" heading. The GitHub build uses the section that matches
 <Version> in FocusApp.csproj as the release notes, and Focus shows them when it offers the update.
 
+## 1.7.44
+
+- The Calendar in its own window: the small ⧉ at the right of the Calendar page's header opens it in a separate window
+  for another screen, any size. Like the task window, the pin keeps it on top of other windows, and it can dock to the
+  left or right edge of a screen (reserving that strip like the taskbar). Made narrow, the week view turns into a day
+  view, and back to the week when it's widened again. "d" and a date in the quick-add box bring that window forward on
+  that week. The Calendar page shows "Show it" and "Bring it back here" meanwhile; Focus reopens the window next time
+  if it was open when Focus closed.
+- Includes 1.7.43 (task editing that did nothing; "d" and a date opening on today).
+
+## 1.7.43
+
+- Fixed: clicking a task to edit it sometimes did nothing until Focus restarted. Behind the scenes Focus could end up on
+  your Personal tasks while showing Work (or the other way round) after the calendar refreshed; it now always goes back
+  to the page on screen.
+- Fixed: "d" and a date in the quick-add box sometimes opened the Calendar on today instead of the date you typed
+  (whenever the Calendar wasn't already open).
+
 ## 1.7.42
 
 - Scripture popup: click any Bible reference in Training (lessons, the book's reading, questions and answers,

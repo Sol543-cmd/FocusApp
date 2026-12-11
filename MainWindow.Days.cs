@@ -242,7 +242,8 @@ public partial class MainWindow
 
     private async System.Threading.Tasks.Task RefreshCalendarsAsync()
     {
-        using var onWork = TaskStores.Use(TaskStores.Main); // background work always uses your work tasks (not Personal)
+        // No switch to your work tasks here: this waits on the internet, and holding the switch that long left the Personal
+        // page unable to open its tasks. What reacts to new calendar data (Calendar_Updated) switches for itself.
         if (_refreshingCalendars || CalendarService.Sources.Count == 0) return;
         _refreshingCalendars = true;
         try { await CalendarService.RefreshAsync(); }
@@ -256,6 +257,7 @@ public partial class MainWindow
 
     private void Calendar_Updated()
     {
+        using var onWork = TaskStores.Use(TaskStores.Main); // background work always uses your work tasks (not Personal)
         _meetingsTicked = DateTime.MinValue; // meetings lists follow the calendar (new, moved, cancelled)
         MeetingsTick();
         // A running day takes in new, moved or cancelled meetings (for the part that hasn't happened yet).
@@ -562,6 +564,7 @@ public partial class MainWindow
         CalWeek.ShowPlan = _settings.WeekShowsPlan;
         CalWeek.FitToHeight = true; // the whole day in view, like Google Calendar
         ShowCalPanel(_settings.CalendarPanelOpen);
+        RestoreCalendarWindow();
         CalDay.FitToHeight = true;
         CalWeek.RangeStart = Defaults.CalendarStart;
         CalWeek.RangeEnd = Defaults.CalendarEnd;

@@ -18,12 +18,24 @@ public partial class MainWindow
     {
         try
         {
+            if (CalendarPoppedOut)
+            {
+                // The calendar has its own window: that comes forward, on that week with the day marked.
+                CalWeekView.IsChecked = true;
+                _calDate = date.Date;
+                _calGoneTo = date.Date;
+                RefreshCalendarTab();
+                ShowCalendarWindow();
+                return;
+            }
             ShowFromTray();
             WindowFront.Bring(this);
-            _calDate = date.Date;
-            _calGoneTo = date.Date;
+            // Switch to the Calendar first: opening it jumps to the day you're planning (usually today), which used to
+            // undo the date you typed whenever the Calendar wasn't already open.
             CalWeekView.IsChecked = true;
             NavCalendar.IsChecked = true;
+            _calDate = date.Date;
+            _calGoneTo = date.Date;
             RefreshCalendarTab();
         }
         catch (Exception ex) { Log.Error("OpenCalendarOn", ex); }

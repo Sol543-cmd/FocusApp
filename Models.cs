@@ -531,22 +531,43 @@ public static class TaskStores
     public static TaskStore Current { get; private set; } = Main;
     public static bool IsPersonal => ReferenceEquals(Current, Personal);
 
-    /// <summary>The Tasks page shows this set (Work, or Personal from its own button).</summary>
-    public static void Show(TaskStore store) => Current = store;
+    /// <summary>The set the page on screen shows; what <see cref="Current"/> goes back to when no background work is using another.</summary>
+    private static TaskStore _shown = Main;
+    private static readonly List<Restore> _using = new();
 
-    /// <summary>Works on a set for a moment, then goes back: using (TaskStores.Use(TaskStores.Main)) { ... }</summary>
+    /// <summary>The Tasks page shows this set (Work, or Personal from its own button).</summary>
+    public static void Show(TaskStore store)
+    {
+        _shown = store;
+        if (_using.Count == 0) Current = store;
+    }
+
+    /// <summary>
+    /// Works on a set for a moment, then goes back: using (TaskStores.Use(TaskStores.Main)) { ... }. Going back means the
+    /// set of whatever work is still under way, or else the page on screen (1.7.43). It used to mean "whatever was set
+    /// before", which went wrong when two of these overlapped (the calendar refresh waits on the internet): Focus could end
+    /// up on your Personal tasks while showing Work, and clicking a task to edit it did nothing.
+    /// </summary>
     public static IDisposable Use(TaskStore store)
     {
-        var before = Current;
+        var r = new Restore(store);
+        _using.Add(r);
         Current = store;
-        return new Restore(() => Current = before);
+        return r;
     }
 
     private sealed class Restore : IDisposable
     {
-        private Action? _undo;
-        public Restore(Action undo) => _undo = undo;
-        public void Dispose() { _undo?.Invoke(); _undo = null; }
+        public readonly TaskStore Store;
+        private bool _done;
+        public Restore(TaskStore store) => Store = store;
+        public void Dispose()
+        {
+            if (_done) return;
+            _done = true;
+            _using.Remove(this);
+            Current = _using.Count > 0 ? _using[^1].Store : _shown;
+        }
     }
 }
 
@@ -972,6 +993,14 @@ public class AppSettings
     public bool TaskWindowOnTop { get; set; } = true;
     /// <summary>The task window docked to a screen edge ("left" or "right"; empty: not docked). Docked, it reserves that strip of the screen.</summary>
     public string TaskWindowDock { get; set; } = "";
+    /// <summary>The Calendar in its own window (1.7.44): open or not, where, on top or not, docked to a side ("left", "right") or not.</summary>
+    public bool CalWindowOpen { get; set; }
+    public double CalWindowLeft { get; set; } = double.NaN;
+    public double CalWindowTop { get; set; } = double.NaN;
+    public double CalWindowWidth { get; set; } = 1000;
+    public double CalWindowHeight { get; set; } = 720;
+    public bool CalWindowOnTop { get; set; }
+    public string CalWindowDock { get; set; } = "";
     /// <summary>Tasks page: the side bar stays open (pinned), or collapses to a strip that opens when you point at it.</summary>
     public bool TasksSidePinned { get; set; } = true;
     /// <summary>Pomodoro: how many focus sessions (1 = a single quick focus), or keep going until you stop.</summary>

@@ -442,7 +442,9 @@ public partial class MainWindow : Window
         ListsPanel.Visibility = NavLists.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         TrainingPanel.Visibility = NavTraining.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (NavTraining.IsChecked == true) RefreshTraining();
-        CalendarPanel.Visibility = NavCalendar.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        // In its own window the calendar always shows; the page then says where it is.
+        CalendarPanel.Visibility = CalendarPoppedOut || NavCalendar.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        if (_calAway != null) _calAway.Visibility = CalendarPoppedOut && NavCalendar.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         DashboardPanel.Visibility = NavDashboard.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         HomePanel.Visibility = NavHome.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
 
@@ -457,7 +459,7 @@ public partial class MainWindow : Window
         else TaskStores.Show(TaskStores.Main);
         UpdatePomodoroLayout(); // before the dashboard refresh, so the task list and countdown are in the right place
         if (NavDashboard.IsChecked == true) RefreshDashboard(full: true);
-        if (NavCalendar.IsChecked == true)
+        if (NavCalendar.IsChecked == true && !CalendarPoppedOut)
         {
             _calDate = _planDate; // open the calendar on the day you were planning
             RefreshCalendarTab();
