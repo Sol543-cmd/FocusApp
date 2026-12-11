@@ -10,7 +10,7 @@
     <AssemblyName>FocusApp</AssemblyName>
     <RootNamespace>FocusApp</RootNamespace>
     <ApplicationIcon>app.ico</ApplicationIcon>
-    <Version>1.7.41</Version>
+    <Version>1.7.42</Version>
     <Product>Focus</Product>
   </PropertyGroup>
 
@@ -30,6 +30,9 @@
     <Resource Include="logo-mask.png" />
     <Resource Include="Fonts\FocusCormorant-SemiBold.ttf" />
     <EmbeddedResource Include="GreekWords.tsv" LogicalName="FocusApp.GreekWords.tsv" />
+    <!-- The Bibles in the Scripture popup: BSB and KJV (both public domain). -->
+    <EmbeddedResource Include="Bible\bsb.json.gz" LogicalName="FocusApp.Bible.bsb.json.gz" />
+    <EmbeddedResource Include="Bible\kjv.json.gz" LogicalName="FocusApp.Bible.kjv.json.gz" />
   </ItemGroup>
 
   <!-- Biblical Mastery Academy inside Focus (the Edge engine that comes with Windows 10 and 11). -->

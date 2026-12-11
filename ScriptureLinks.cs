@@ -12,7 +12,8 @@ namespace FocusApp;
 
 /// <summary>
 /// Scripture references in text (like "John 3:16", "Rom 8:28-30", "1 Cor 13", "Gen 1:1–2:3") become links that open
-/// the passage in Logos Bible Software (logosref: links; if Logos isn't installed, the passage opens at ref.ly).
+/// the passage in the Scripture popup (the chapter in BSB or KJV), which has Open in Logos at the bottom (logosref: links;
+/// if Logos isn't installed, the passage opens at ref.ly).
 /// Use <c>local:ScriptureLinks.Text="{Binding Text}"</c> on a TextBlock instead of Text.
 /// </summary>
 public static class ScriptureLinks
@@ -96,8 +97,14 @@ public static class ScriptureLinks
         }
     }
 
+    /// <summary>Shows a passage in the Scripture popup (the chapter, BSB or KJV, with Open in Logos at the bottom).</summary>
+    public static void Open(string logos) => ScripturePopup.Show(logos);
+
+    /// <summary>Where a Logos book code ("Jn", "1Co") is in Genesis … Revelation, or -1.</summary>
+    public static int BookIndex(string code) => Array.FindIndex(Books, b => string.Equals(b.Code, code, StringComparison.OrdinalIgnoreCase));
+
     /// <summary>Opens a passage in Logos, or at ref.ly if Logos can't be opened.</summary>
-    public static void Open(string logos)
+    public static void OpenInLogos(string logos)
     {
         try { Process.Start(new ProcessStartInfo("logosref:Bible." + logos) { UseShellExecute = true }); }
         catch (Exception ex)
@@ -124,7 +131,7 @@ public static class ScriptureLinks
         foreach (var (start, length, logos) in Find(text))
         {
             if (start > at) block.Inlines.Add(new Run(text[at..start]));
-            var link = new Hyperlink(new Run(text.Substring(start, length))) { ToolTip = "Open in Logos", Cursor = Cursors.Hand };
+            var link = new Hyperlink(new Run(text.Substring(start, length))) { ToolTip = "Show the passage", Cursor = Cursors.Hand };
             link.SetResourceReference(TextElement.ForegroundProperty, "FocusBrush");
             // Handled here, so clicking the link doesn't also open the task for editing.
             link.PreviewMouseLeftButtonDown += (_, e) => e.Handled = true;

@@ -82,7 +82,8 @@ public partial class LessonWindow
                 if (row < 0) { row = rowRight.Count; rowRight.Add(-1e9); rowHeight.Add(0); }
                 rowRight[row] = x + 80;
                 var sp = new StackPanel();
-                var main = new TextBlock { Text = m.Text, FontSize = 13, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center };
+                var main = new TextBlock { FontSize = 13, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center };
+                ScriptureLinks.Fill(main, m.Text);
                 main.SetResourceReference(TextBlock.ForegroundProperty, "Text");
                 sp.Children.Add(main);
                 if (m.Sub != null) sp.Children.Add(Small(m.Sub, m.SubBrush));
@@ -194,7 +195,8 @@ public partial class LessonWindow
             frame.SetResourceReference(Border.BackgroundProperty, "Panel");
             frame.SetResourceReference(Border.BorderBrushProperty, "Line");
             row.Margin = new Thickness(0);
-            var name = new TextBlock { Text = events[i].E.Text, FontSize = 14.5, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) };
+            var name = new TextBlock { FontSize = 14.5, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) };
+            ScriptureLinks.Fill(name, events[i].E.Text);
             name.SetResourceReference(TextBlock.ForegroundProperty, "Text");
             var box = new TextBox { FontSize = 14, Padding = new Thickness(6, 4, 6, 4), VerticalContentAlignment = VerticalAlignment.Center, ToolTip = "A year: 4 BC, 30, AD 30" };
             var state = new TextBlock { FontSize = 12.5, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0), TextWrapping = TextWrapping.Wrap };
@@ -342,7 +344,8 @@ public partial class LessonWindow
                 t.SetResourceReference(TextBlock.ForegroundProperty, tagBrush);
                 DockPanel.SetDock(t, Dock.Right); g.Children.Add(t);
             }
-            var main = new TextBlock { Text = text, FontSize = 14.5, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
+            var main = new TextBlock { FontSize = 14.5, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
+            ScriptureLinks.Fill(main, text);
             main.SetResourceReference(TextBlock.ForegroundProperty, "Text");
             g.Children.Add(main);
             var b = new Border { Child = g, Padding = new Thickness(12, 9, 12, 9), Margin = new Thickness(0, 0, 0, 8), CornerRadius = new CornerRadius(9), BorderThickness = new Thickness(border == "Line" ? 1 : 2), Opacity = dim ? 0.45 : 1 };

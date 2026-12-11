@@ -3,6 +3,14 @@
 Each version gets a "## x.y.z" heading. The GitHub build uses the section that matches
 <Version> in FocusApp.csproj as the release notes, and Focus shows them when it offers the update.
 
+## 1.7.42
+
+- Scripture popup: click any Bible reference in Training (lessons, the book's reading, questions and answers,
+  flashcards, timeline, concepts) and the whole chapter opens in a card over what you're doing, scrolled to the
+  verses, which are marked; the rest of the chapter is a little grey. BSB is standard, KJV is one click away (it
+  remembers). Both Bibles are built into Focus, so it works offline. "Open in Logos" at the bottom opens the passage
+  in your default Bible in Logos. Esc or clicking outside closes it. References in tasks open the same card.
+
 ## 1.7.41
 
 - Practice on several screens: while Greek words, alphabet, concepts, BMA, Books practice, Book flashcards or Timeline is

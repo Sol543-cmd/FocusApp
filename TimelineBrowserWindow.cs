@@ -197,7 +197,8 @@ public class TimelineBrowserWindow : Window
 
     private static TextBlock Text(string text, double size, string? brush)
     {
-        var t = new TextBlock { Text = text, FontSize = size, TextWrapping = TextWrapping.Wrap };
+        var t = new TextBlock { FontSize = size, TextWrapping = TextWrapping.Wrap };
+        ScriptureLinks.Fill(t, text); // references open the Scripture popup
         if (brush != null) t.SetResourceReference(TextBlock.ForegroundProperty, brush);
         return t;
     }

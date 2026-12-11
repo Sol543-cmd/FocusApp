@@ -91,7 +91,8 @@ public sealed class ConceptQuizWindow : Window
 
     private TextBlock T(string text, double size, bool bold = false, string? brush = null, double top = 0)
     {
-        var t = new TextBlock { Text = text, FontSize = size, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, top, 0, 0) };
+        var t = new TextBlock { FontSize = size, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, top, 0, 0) };
+        ScriptureLinks.Fill(t, text); // references open the Scripture popup
         if (bold) t.FontWeight = FontWeights.SemiBold;
         if (brush != null) t.SetResourceReference(TextBlock.ForegroundProperty, brush);
         return t;

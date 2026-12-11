@@ -983,14 +983,14 @@ public partial class LessonWindow : Window
         return pages;
     }
 
-    /// <summary>Text with its Scripture references (Deut 6:4–9, Rom 13) as links that open in Logos.</summary>
+    /// <summary>Text with its Scripture references (Deut 6:4–9, Rom 13) as links that open the Scripture popup.</summary>
     private static IEnumerable<Inline> WithScriptureLinks(string text)
     {
         int at = 0;
         foreach (var (start, length, logos) in ScriptureLinks.Find(text))
         {
             if (start > at) yield return new Run(text[at..start]);
-            var link = new Hyperlink(new Run(text.Substring(start, length))) { ToolTip = "Open in Logos", Cursor = Cursors.Hand, TextDecorations = null };
+            var link = new Hyperlink(new Run(text.Substring(start, length))) { ToolTip = "Show the passage", Cursor = Cursors.Hand, TextDecorations = null };
             link.SetResourceReference(TextElement.ForegroundProperty, "FocusBrush");
             string target = logos;
             link.PreviewMouseLeftButtonUp += (_, e) => { e.Handled = true; ScriptureLinks.Open(target); };
